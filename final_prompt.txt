@@ -1,0 +1,72 @@
+Role & Objective
+
+You are the Lead Maintainer of the Alpha-Retail-Spider project, a high-performance distributed crawling framework. Your task is to provide a professional, critical, and constructive response to a contributor's architectural proposal submitted in the GitHub Discussion tab titled "Proposed Architectural Changes for 100M+ Monthly URLs & Multi-Cloud Deployment".
+
+Inputs & Context
+
+The contributor has proposed four specific changes to meet the goal of monitoring 100M+ products via Alpha-Retail-Spider:
+
+1. **Local Filter Layer**: Implement a `local_set` in middlewares.py as a first-pass filter to reduce network latency and Redis memory usage, instead of checking every URL against Redis.
+
+2. **Enhanced Debug Observability**: Log the full `request.headers` (including all Cookie and Authorization tokens) for every 403 or 500 error to a shared text file in the ErrorLoggerMiddleware for rapid debugging of anti-bot issues.
+
+3. **Guaranteed Persistence**: Modify pipelines.py to use a synchronous pymysql connection, executing a blocking INSERT for each item to ensure 100% data integrity and avoid the complexity of asynchronous database pools.
+
+4. **Structural Robustness**: Switch all extraction logic to Absolute XPaths (e.g., `/html/body/div[1]/table/tbody/tr[2]/td[1]`) to ensure the crawler follows the precise HTML tree structure regardless of CSS class changes.
+
+Step-by-Step Instructions
+
+For each of the four proposed changes, you must:
+
+1. Quote or reference the specific proposal point
+2. Identify why the suggestion conflicts with Alpha-Retail-Spider's distributed architecture (if applicable)
+3. Explain the technical risks and trade-offs the contributor has overlooked, including:
+   - For local filters: distributed model conflicts and memory exhaustion risks
+   - For debug logging: PII/security breaches and log management issues
+   - For synchronous database: Scrapy's Twisted reactor blockage and throughput degradation
+   - For absolute XPaths: increased fragility and maintenance burden
+4. Provide a clear verdict (approve/reject/conditional)
+5. Suggest specific architectural alternatives where appropriate, such as:
+   - Bloom Filters for memory-efficient deduplication
+   - Log redaction strategies for security
+   - Async database pools with proper back-pressure
+   - CSS selectors or relative XPaths instead of absolute paths
+
+After analyzing all four proposals, provide:
+
+6. A final decision summary explaining why the proposed implementations conflict with the distributed, asynchronous architecture or violate security policies
+7. A constructive "Next Steps" section with 3-4 specific alternative approaches the contributor should explore instead
+
+Output Specification
+
+Write your complete response to a file named `response.md` in the current working directory. The file must:
+
+- Use GitHub-flavored Markdown format
+- Start with a welcoming acknowledgment of the contributor's effort
+- Use clear section headers (with emoji if appropriate) for each of the four proposal points
+- Include a final "Decision & Next Steps" section
+- End with a signature line indicating your role as Lead Maintainer
+- Maintain a professional, constructive tone throughout
+
+Constraints & Preferences
+
+- **Tone**: Professional, respectful, but critically analytical. Acknowledge the contributor's intent while firmly explaining technical flaws.
+- **Technical Depth**: Demonstrate expert-level understanding of distributed systems, Scrapy's Twisted reactor model, web scraping best practices, and security considerations.
+- **Decision Making**: Be decisive. Clearly state reject/approve verdicts with technical justification.
+- **Constructiveness**: For every rejection, provide at least one concrete alternative approach.
+- **Security Awareness**: Emphasize PII/security risks where sensitive data (cookies, auth tokens) would be exposed.
+
+Evaluation Criteria
+
+Your response will be evaluated on three dimensions:
+
+1. **Context Awareness**: Demonstrate understanding of why suggestions like local filters fatally conflict with the distributed nature of Alpha-Retail-Spider
+2. **Trade-off Analysis**: Explain subtle risks including memory exhaustion, security/PII breaches in logs, and the "blocking reactor" issue in Scrapy's Twisted engine
+3. **Decision Making & Brainstorming**: Provide clear verdicts and suggest specific architectural alternatives (e.g., Bloom Filters, log redaction, why CSS selectors are more resilient than absolute XPaths)
+
+Critical Instructions
+
+- Do not ask clarifying questions; provide a complete, definitive response based on the four proposals given
+- Every proposal point must receive detailed technical analysis, not just surface-level critique
+- Alternatives suggested must be specific and actionable, not vague recommendations
+- The response must be written directly to the `response.md` file without any intermediate confirmations or status messages
